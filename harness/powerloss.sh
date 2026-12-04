@@ -207,12 +207,15 @@ pl_up () {
     done
   fi
   # An arm that needs more settings puts them in PL_CONF, space-separated, and
-  # they go on both nodes; PL_CONF_EXTRA adds to it from the environment.
+  # they go on both nodes; PL_CONF_EXTRA adds to it from the environment, and
+  # PL_CONF_N1 and PL_CONF_N2 put settings on the master or the slave only.
   if [ -n "${PL_CONF:-}" ]; then
     for c in "$N1" "$N2"; do
       cs_ex "$c" "printf '%s\\n' $PL_CONF >> /work/$c/cubrid/conf/ha.conf"
     done
   fi
+  [ -z "${PL_CONF_N1:-}" ] || cs_ex "$N1" "printf '%s\\n' $PL_CONF_N1 >> /work/$N1/cubrid/conf/ha.conf"
+  [ -z "${PL_CONF_N2:-}" ] || cs_ex "$N2" "printf '%s\\n' $PL_CONF_N2 >> /work/$N2/cubrid/conf/ha.conf"
 
   ( cs_ex "$N1" "cubrid heartbeat start" > "$work/hb-$N1.log" 2>&1 ) &
   ( cs_ex "$N2" "cubrid heartbeat start" > "$work/hb-$N2.log" 2>&1 ) &
@@ -564,6 +567,10 @@ run_arm () {
 
   pl_start_load "$work" "$clients"
   local loadpid=$LOADPID
+  # SAMPLE_N2=1: what the slave has applied, every 0.2 s, until the node goes.
+  [ "${SAMPLE_N2:-0}" = 1 ] && ( cs_ex "$N2" "while :; do echo \$EPOCHREALTIME \$(csql -u dba -t -N \
+      -c 'SELECT max(i) FROM t' $DB 2>/dev/null | tr -d ' '); sleep 0.2; done" > "$work/n2-samples.txt" 2>&1 & )
+  [ "${GDB_APPLIER:-0}" = 1 ] && pl_gdb_applier "$work"
   sleep "$LOAD_S"
   echo "   $(wc -l < "$work/acked") rows acked; crashing $N1 ($shape)"
   local t0; t0=$(date +%s)
@@ -751,6 +758,40 @@ run_arm () {
   [ -s "$res" ] || printf "$head\n" > "$res"
   printf '%s\n' "$row" >> "$res"
   pl_down "$work"
+}
+
+# pl_gdb_applier <workdir> -- the slave's applylogdb under gdb from the host
+# (see pl_hang_report for why that works): once the copied header says the
+# master is dead (HA_SERVER_STATE_DEAD, boot.h:151), every la_change_state, which
+# decides when the applier is done (log_applier.c:6402-6451), prints what the
+# applier has reached, the header it just read and the copy of it the main loop
+# works to (final_log_hdr, log_applier.c:8303), into applier-gdb.txt.
+pl_gdb_applier () {
+  local work=$1 pid
+  pid=$(docker top "$N2" -eo pid,args | awk '/[a]pplylogdb/ {print $1; exit}')
+  [ -n "$pid" ] || { echo "!! no applylogdb on $N2"; return 1; }
+  cat > "$work/applier.gdb" <<GDB
+set pagination off
+set confirm off
+set debuginfod enabled off
+set sysroot /proc/$pid/root
+set solib-search-path $ENGINE/lib:$ENGINE/cci/lib
+file /proc/$pid/exe
+attach $pid
+break la_change_state if la_Info.act_log.log_hdr->ha_server_state == 6
+commands
+silent
+shell date -u +%T.%3N
+printf "  applier final=%lld|%d committed=%lld|%d end_of_record=%d apply_state=%d\n", la_Info.final_lsa.pageid, la_Info.final_lsa.offset, la_Info.committed_lsa.pageid, la_Info.committed_lsa.offset, la_Info.is_end_of_record, la_Info.apply_state
+printf "  header   eof=%lld|%d append=%lld|%d\n", la_Info.act_log.log_hdr->eof_lsa.pageid, la_Info.act_log.log_hdr->eof_lsa.offset, la_Info.act_log.log_hdr->append_lsa.pageid, la_Info.act_log.log_hdr->append_lsa.offset
+frame 1
+printf "  loop's   eof=%lld|%d append=%lld|%d state=%d\n", final_log_hdr.eof_lsa.pageid, final_log_hdr.eof_lsa.offset, final_log_hdr.append_lsa.pageid, final_log_hdr.append_lsa.offset, final_log_hdr.ha_server_state
+continue
+end
+continue
+GDB
+  ( timeout 600 gdb -batch -nx -x "$work/applier.gdb" > "$work/applier-gdb.txt" 2>&1 & )
+  echo "   gdb on $N2's applylogdb, pid $pid"
 }
 
 # pl_createdb_arm <kill|power> [run] -- a crash right after createdb returns, on

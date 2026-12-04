@@ -1,0 +1,9 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct	conf
+default-kill	61	12	7	9	12	yes	172	3	0	0	3	0	-	31.61773681640625	slave: group_commit_interval_in_msecs=20; master default; LOAD_SLEEP=1
+default-kill	62	13	8	10	13	yes	172	3	0	0	3	0	-	31.61773681640625	slave: group_commit_interval_in_msecs=20; master default; LOAD_SLEEP=1
+default-kill	63	12	9	11	12	yes	172	1	0	0	1	0	-	31.61773681640625	slave: group_commit_interval_in_msecs=20; master default; LOAD_SLEEP=1
+default-kill	71	12	9	12	12	yes	173	0	0	0	0	16384	hadb_lgar_t	31.6192626953125	master: group_commit_interval_in_msecs=20; slave default
+default-kill	72	12	6	12	12	yes	173	0	0	0	0	16384	hadb_lgar_t	31.6192626953125	master: group_commit_interval_in_msecs=20; slave default
+default-kill	73	12	9	12	12	yes	173	0	0	0	0	16384	hadb_lgar_t	31.6192626953125	master: group_commit_interval_in_msecs=20; slave default
+default-kill	81	12	9	10	12	yes	172	2	0	0	2	0	-	31.61773681640625	slave: group_commit_interval_in_msecs=20; master default; LOAD_SLEEP=1; gdb on the applier
+default-kill	82	12	10	12	12	yes	172	0	0	0	0	0	-	31.61773681640625	slave: group_commit_interval_in_msecs=20; master default; LOAD_SLEEP=1; gdb on the applier

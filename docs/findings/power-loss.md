@@ -2,7 +2,7 @@
 title: A power loss against a process kill, measured on LazyFS
 category: findings
 project: cluster-sandbox
-summary: Twenty-three runs on LazyFS, so that a power loss drops what was written and not fsynced. With default settings a power loss at a random moment left the same pair a SIGKILL did, six runs out of six, and a power loss aimed at the instant after the master wrote its log and before it fsynced it — the engine's SIGKILL sent 2–3 ms after LazyFS logged the trigger, with nothing in the server log after it — left the client, the new master and the old master holding exactly the same rows, eight runs out of eight, while a control crashed just after the fsync left the old master one unacknowledged row ahead, three out of three. That fits the code's sender, which packs unflushed pages but sends them only once the flush completes; the runs do not observe the sender itself. With the hidden suppress_fsync set, a SIGKILL still lost nothing, and a power loss left an old master that recovered without an error to the state before the workload, missing every one of 2165, 1900 and 2065 acknowledged commits that its own replica held. A power-loss verb is not worth its cost for default settings; the two default arms are worth keeping as regression checks. A second pass put eight commits in the flush the crash meets, with group_commit_interval_in_msecs=20 (its controls had the old master eight rows ahead), and crashed the master while the slave caught up, its sender seen in the DELAY state though not at the end of the log: in both, the new master held nothing the old master lacked. It also found that a failover can lose acknowledged commits the slave had received, because the slave's applier declares itself done short of them: 2–7 rows in five of nine one-client runs with that parameter set, with a kill as well as a power loss. The lag runs lost 843–1715, and their appliers had also stopped short of what the slave had received. And with that parameter set every commit waits about a second, whatever the interval. A power loss right after createdb left hadb_vinf and hadb_lginf empty, and nothing that was run noticed. Torn data pages are in torn-page.md.
+summary: Twenty-three runs on LazyFS, so that a power loss drops what was written and not fsynced. With default settings a power loss at a random moment left the same pair a SIGKILL did, six runs out of six, and a power loss aimed at the instant after the master wrote its log and before it fsynced it — the engine's SIGKILL sent 2–3 ms after LazyFS logged the trigger, with nothing in the server log after it — left the client, the new master and the old master holding exactly the same rows, eight runs out of eight, while a control crashed just after the fsync left the old master one unacknowledged row ahead, three out of three. That fits the code's sender, which packs unflushed pages but sends them only once the flush completes; the runs do not observe the sender itself. With the hidden suppress_fsync set, a SIGKILL still lost nothing, and a power loss left an old master that recovered without an error to the state before the workload, missing every one of 2165, 1900 and 2065 acknowledged commits that its own replica held. A power-loss verb is not worth its cost for default settings; the two default arms are worth keeping as regression checks. A second pass put eight commits in the flush the crash meets, with group_commit_interval_in_msecs=20 (its controls had the old master eight rows ahead), and crashed the master while the slave caught up, its sender seen in the DELAY state though not at the end of the log: in both, the new master held nothing the old master lacked. It also found that a failover can lose acknowledged commits the slave had received: with that parameter set on the slave the applier falls 6.6–8.5 s behind on average, and when the master dies it declares itself done against a stale copy of the copied log's header, shown with gdb; 1–7 rows lost in nine of fourteen one-client runs, with a kill as well as a power loss, none with the parameter on the master only. The lag runs lost 843–1715, and their appliers had also stopped short of what the slave had received. And with that parameter set every commit waits about a second, whatever the interval. A power loss right after createdb left hadb_vinf and hadb_lginf empty, and nothing that was run noticed. Torn data pages are in torn-page.md.
 created: 2026-12-04
 updated: 2026-12-04
 lang: en
@@ -278,13 +278,19 @@ It has not been filed.
 ### At failover the applier left commits the slave had received unapplied
 
 A second side finding, and the one that matters most here. In runs with one
-client and `group_commit_interval_in_msecs` set, the new master lacked the last
-few commits the client had been told were committed, though the slave had them.
-A kill did it as well as a power loss. Raw in
+client and `group_commit_interval_in_msecs` set on the slave, the new master
+lacked the last few commits the client had been told were committed, though the
+slave had them. A kill did it as well as a power loss, and the cause is in the
+applier. Raw in
 [`../../harness/results/powerloss-group-interval.tsv`](../../harness/results/powerloss-group-interval.tsv),
-[`powerloss-group-diag.tsv`](../../harness/results/powerloss-group-diag.tsv) and
-[`powerloss-applier-kill.tsv`](../../harness/results/powerloss-applier-kill.tsv),
-with their consoles.
+[`powerloss-group-diag.tsv`](../../harness/results/powerloss-group-diag.tsv),
+[`powerloss-applier-kill.tsv`](../../harness/results/powerloss-applier-kill.tsv) and
+[`powerloss-applier-split.tsv`](../../harness/results/powerloss-applier-split.tsv),
+with their consoles;
+[`powerloss-applier-samples.tsv`](../../harness/results/powerloss-applier-samples.tsv)
+has, for each acknowledged row, when the slave first showed it, and
+[`powerloss-applier-gdb.txt`](../../harness/results/powerloss-applier-gdb.txt)
+the probe below.
 
 | Runs | Setting | Crash | Acknowledged rows missing on the new master |
 |---|---|---|---|
@@ -292,6 +298,8 @@ with their consoles.
 | `group` 30–33 | interval 20 ms, `debug_log_writer` | before the log fsync | 0, **6**, **7**, 0 |
 | `kill` 41–43 | interval 20 ms, `debug_log_writer` | SIGKILL, cache kept | 0, 0, **7** |
 | `kill` 51–53 | default, one commit a second | SIGKILL, cache kept | 0, 0, 0 |
+| `kill` 61–63, 81–82 | interval 20 ms on the **slave** only, one commit a second | SIGKILL, cache kept | **3**, **3**, **1**, **2**, 0 |
+| `kill` 71–73 | interval 20 ms on the **master** only | SIGKILL, cache kept | 0, 0, 0 |
 
 In each run that lost rows they were the last ones acknowledged, two to seven
 consecutive keys, and the old master held them. The log writer's debug output was
@@ -315,14 +323,41 @@ nothing, and in those the applier reached page 173. With eight clients and the
 interval set, the five `group` runs above lost nothing either. The `lag` runs
 below show the same shape at a larger scale: their appliers stopped at the page
 where `copylogdb` had been stopped (`255|7488`, `268|4608`, `224|792`) while the
-copier had written up to page 380, 393 and 476.
+copier had written up to page 380, 393 and 476. They were not probed, so whether
+the same check stopped them is not known.
 
-Why the applier stops short is not established. One reading that fits is that
-the applier falls behind, since with the interval set its own commits on the
-slave wait a second too, and that it then declares itself done on a stale end of
-record when the master dies; that was not checked. Nor was the tracker searched
-for this. Nine runs with the interval set, five of them with a loss, are enough
-to say it happens and not enough to say how often.
+**It is the slave's setting.** With the interval on the slave only, four kills
+out of five lost one to three rows; with it on the master only, three lost none.
+On the slave it makes the applier slow, because the applier's own commits there
+wait a second as well: a sampler on the slave saw each row 6.6–8.5 s after the
+client's acknowledgement on average, against 0.1–0.2 s with the interval on the
+master only.
+
+**And the applier then declares itself done too early.** gdb on the slave's
+`applylogdb`, from the host, at each `la_change_state` after the copied header
+said the master was dead, in run 81, which lost rows 11 and 12:
+
+```
+08:16:57.886
+  applier final=172|14624 committed=172|14584 end_of_record=1 apply_state=2 (working)
+  header   eof=172|15872 append=172|15872          (as last read: the master is dead)
+  loop's   eof=172|14624 append=172|14624 state=1  (the main loop's copy: active)
+```
+
+The main loop copies the header once a pass (`final_log_hdr`,
+`log_applier.c:8303`), applies records up to that copy's `eof_lsa`, and sets
+`is_end_of_record` when it gets there (`:8494-8529`). `la_change_state` then
+takes the master's state from the header as last read, `la_Info.act_log.log_hdr`
+(`:6408-6451`), which had moved on during the pass. So the applier was at the end
+of its copy, not of the log, and went to `done` because the newer header said the
+master was dead; the records between `172|14624` and `172|15872` were never
+applied. In run 82, which lost nothing, the same probe found the copy and the
+header agreeing, at `172|15920`, with the copy already saying dead.
+
+A slow applier makes each pass long, so the copy falls further behind the header
+and the window grows; with a fast one the two agree within milliseconds. Whether
+a heavy load with default settings slows the applier enough was not tried. The
+tracker was not searched for this.
 
 ### With the slave catching up, nothing on it the master lost, and many acknowledged commits not on it
 
@@ -491,9 +526,9 @@ the tracker would reopen this.
 **Two things the tool should say instead.** A failover while the slave is more
 than `ha_copy_log_timeout` behind loses commits the client was told were
 committed, 843 to 1715 of them in the `lag` runs. And a failover can lose
-acknowledged commits the slave did receive, when its applier stops short: two to
-seven in five of nine one-client runs with `group_commit_interval_in_msecs` set,
-with a kill as well as with a power loss. Both are about the failover, not the
+acknowledged commits the slave did receive, when its applier stops short: one to
+seven in nine of fourteen one-client runs with `group_commit_interval_in_msecs`
+set on the slave, with a kill as well as with a power loss. Both are about the failover, not the
 power, and a crash verb with a lagging slave or a slow applier shows them.
 
 ## What the harness got wrong first

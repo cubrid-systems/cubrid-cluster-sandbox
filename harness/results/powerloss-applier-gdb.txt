@@ -1,0 +1,10 @@
+== default-kill-81
+08:16:57.886
+  applier final=172|14624 committed=172|14584 end_of_record=1 apply_state=2
+  header   eof=172|15872 append=172|15872
+  loop's   eof=172|14624 append=172|14624 state=1
+== default-kill-82
+08:18:53.176
+  applier final=172|15920 committed=172|15880 end_of_record=1 apply_state=2
+  header   eof=172|15920 append=172|15920
+  loop's   eof=172|15920 append=172|15920 state=6
