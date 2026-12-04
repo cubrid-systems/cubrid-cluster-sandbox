@@ -44,6 +44,37 @@ REPEATS=3 bash powerloss.sh torn # ~25 min: the five DWB arms
 REPEATS=3 bash powerloss.sh group  # ~14 min: group and group-after, group_commit_interval_in_msecs=20
 REPEATS=3 bash powerloss.sh lag    # ~8 min: the slave catching up when the master's power goes
 REPEATS=3 bash powerloss.sh createdb  # ~4 min: a crash right after createdb, kill and power
+bash powerloss.sh probe          # ~1 min: which pages of the data volume one checkpoint writes
+```
+
+### `powerloss.sh` settings
+
+Every setting is an environment variable. The defaults are the ones the findings
+used.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `ENGINE` | `/data/cub_sys/cubrid-develop/install.out` | the CUBRID install tree mounted read-only into the nodes |
+| `REPEATS` | 1 | runs per arm in the batch modes `all`, `torn`, `group`, `lag` and `createdb` |
+| `LOAD_S` | 12 | seconds of load before the crash |
+| `KEEP` | 0 | 1 keeps each run's database directories under `out/powerloss/` |
+| `SA_TIMEOUT` | 300 | seconds the old master's standalone restart may take; past that the run records `old_recovered=hung` and writes every process's state and stack to `hang.txt` |
+| `CLIENTS` | 8 | clients in the `group` arms; every other arm has one |
+| `GROUP_MS` | 20 | `group_commit_interval_in_msecs` in the `group` arms; 0 is the default setting |
+| `LAG_ROWS`, `LAG_STOP_S`, `LAG_NET`, `LAG_PACKS` | 60000, 8, `delay 50ms rate 20mbit`, 3 | the `lag` arm: filler rows of 250 bytes, how long the slave's `copylogdb` is stopped, the slowed outgoing link of the master, and the DELAY packs to see before the crash is armed |
+| `LOAD_SLEEP` | unset | seconds each client pauses after a row, for one commit a second |
+| `PL_CONF_EXTRA` | unset | more settings, `name=value` separated by spaces, on both nodes |
+| `PL_CONF_N1`, `PL_CONF_N2` | unset | the same, on the master or the slave only |
+| `SAMPLE_N2` | 0 | 1 samples the slave's `max(i)` every 0.2 s into the run's `n2-samples.txt`; with `acked.t` it gives each row's apply delay |
+| `GDB_APPLIER` | 0 | 1 attaches gdb from the host to the slave's `applylogdb` and logs its state at every `la_change_state` once the master is dead, into `applier-gdb.txt`. Needs gdb on the host, and works because the node processes run as the host user's uid |
+| `RES`, `RES_TORN`, `RES_GROUP`, `RES_LAG`, `RES_CREATEDB` | `results/powerloss*.tsv` | the TSV each kind of arm appends its row to |
+
+The applier probe in `docs/findings/power-loss.md` is one of the `kill` arms with
+these set:
+
+```bash
+GDB_APPLIER=1 SAMPLE_N2=1 LOAD_SLEEP=1 PL_CONF_N2=group_commit_interval_in_msecs=20 \
+  KEEP=1 RES=/tmp/applier.tsv bash powerloss.sh arm default kill 81
 ```
 
 `powerloss.sh` runs its nodes with `--device /dev/fuse`, `--cap-add=SYS_ADMIN` and
