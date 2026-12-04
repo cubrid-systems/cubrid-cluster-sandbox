@@ -1,0 +1,13 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct
+default-kill	1	2079	9	2080	2080	yes	257	0	0	0	0	917504	hadb_lgar_t	31.707763671875
+default-power	1	1504	9	1505	1505	yes	232	0	0	0	0	507904	hadb_lgar_t	31.6802978515625
+suppress-kill	1	755	8	755	755	yes	201	0	0	0	0	966656	hadb_lgar_t,hadb_lgat	31.65435791015625
+default-kill	2	1632	8	1633	1633	yes	238	0	0	0	0	589824	hadb_lgar_t	31.6864013671875
+default-power	2	1998	7	1998	1998	yes	254	0	0	0	0	868352	hadb_lgar_t	31.7047119140625
+suppress-kill	2	2379	10	2380	2380	yes	268	0	0	0	0	3162112	hadb_lgar_t,hadb_lgat	31.71844482421875
+suppress-power	2	1900	10	1901	0	yes	172	0	1900	1901	0	2473984	hadb_lgar_t,hadb_lgat	31.70013427734375
+default-power	3	2108	8	2109	2109	yes	257	0	0	0	0	917504	hadb_lgar_t	31.707763671875
+suppress-kill	3	2216	8	2217	2217	yes	261	0	0	0	0	2932736	hadb_lgar_t,hadb_lgat	31.7108154296875
+suppress-power	3	2065	9	2065	0	yes	172	0	2065	2065	0	2768896	hadb_lgar_t,hadb_lgat	31.7047119140625
+suppress-power	1	2165	9	2166	0	yes	172	0	2165	2166	0	2899968	hadb_lgar_t,hadb_lgat	31.7108154296875
+default-kill	3	2098	9	2099	2099	yes	257	0	0	0	0	917504	hadb_lgar_t	31.707763671875

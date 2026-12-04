@@ -1,0 +1,12 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct
+default-fsync	1	2341	7	2341	2341	yes	266	0	0	0	0	1081344	hadb_lgar_t,hadb_lgat	31.71539306640625
+default-fsync	2	1897	9	1897	1897	yes	247	0	0	0	0	770048	hadb_lgar_t,hadb_lgat	31.6986083984375
+default-fsync	3	2280	9	2280	2280	yes	264	0	0	0	0	1048576	hadb_lgar_t,hadb_lgat	31.7138671875
+default-fsync	4	2383	7	2383	2383	yes	268	0	0	0	0	1114112	hadb_lgar_t,hadb_lgat	31.7169189453125
+default-fsync	5	2373	10	2373	2373	yes	268	0	0	0	0	1114112	hadb_lgar_t,hadb_lgat	31.7169189453125
+default-fsync	6	2411	9	2411	2411	yes	269	0	0	0	0	1130496	hadb_lgar_t,hadb_lgat	31.7169189453125
+default-fsync	7	2375	9	2375	2375	yes	268	0	0	0	0	1097728	hadb_lgar_t,hadb_lgat	31.7169189453125
+default-fsync	8	2383	7	2383	2383	yes	268	0	0	0	0	1097728	hadb_lgar_t,hadb_lgat	31.7169189453125
+default-fsync-after	1	2284	7	2284	2285	yes	264	0	0	0	1	1032192	hadb_lgar_t	31.71234130859375
+default-fsync-after	2	2352	9	2352	2353	yes	267	0	0	0	1	1081344	hadb_lgar_t	31.71539306640625
+default-fsync-after	3	2391	9	2391	2392	yes	269	0	0	0	1	1114112	hadb_lgar_t	31.7169189453125

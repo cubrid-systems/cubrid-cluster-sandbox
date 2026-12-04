@@ -1,0 +1,45 @@
+# N65 cluster-sandbox — the node image with LazyFS under /db, for powerloss.sh.
+#
+# LazyFS (github.com/dsrhaslab/lazyfs, MIT) is a FUSE filesystem with its own
+# page cache: anything written and not fsynced lives only in that cache, and
+# `lazyfs::clear-cache` drops it. That is the difference between a power loss
+# and the SIGKILL `node kill` sends, which leaves the kernel's page cache -- and
+# every unsynced write in it -- standing.
+#
+# Pinned to a commit rather than the 0.3.1 tag: the two commits after it are
+# "report the backing filesystem's space in statfs" and "keep file sizes intact
+# when listing a directory", and the engine asks statvfs for free space before
+# it creates or extends a volume.
+ARG BASE=cubrid-n65:local
+
+FROM ubuntu:24.04 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates git cmake g++ make pkg-config libfuse3-dev \
+    && rm -rf /var/lib/apt/lists/*
+ARG LAZYFS_COMMIT=3edad01aa936b81fed9bd64e47e725fc5ef6c977
+RUN git clone https://github.com/dsrhaslab/lazyfs /src \
+    && cd /src && git checkout -q "$LAZYFS_COMMIT" \
+    && cd libs/libpcache && ./build.sh \
+    && cd /src/lazyfs && ./build.sh
+
+FROM ${BASE}
+ARG UID=1000
+ARG GID=1000
+USER 0
+# fuse3 brings the setuid fusermount3, so LazyFS runs as the same user as the
+# engine and every file it creates on the host is that user's, not root's.
+# user_allow_other lets a `docker exec -u 0` read /db while debugging.
+RUN apt-get update && apt-get install -y --no-install-recommends fuse3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && echo user_allow_other >> /etc/fuse.conf \
+    && mkdir -p /db /db-root /lazyfs && chown "$UID:$GID" /db /db-root /lazyfs
+COPY --from=build /src/lazyfs/build/lazyfs /usr/local/bin/lazyfs
+COPY --from=build /src/libs/libpcache/build/libpcache.so /usr/local/lib/
+RUN ldconfig
+COPY lazyfs-ctl.sh /usr/local/bin/lazyfs-ctl
+COPY entrypoint-lazyfs.sh /usr/local/bin/entrypoint-lazyfs.sh
+RUN chmod 0755 /usr/local/bin/lazyfs-ctl /usr/local/bin/entrypoint-lazyfs.sh
+
+USER $UID
+ENTRYPOINT ["/usr/local/bin/entrypoint-lazyfs.sh"]
+CMD ["node"]

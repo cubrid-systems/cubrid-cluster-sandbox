@@ -1,0 +1,146 @@
+   file          want   got
+   plain         0      0
+   fsync         4096   4096
+   fdatasync     4096   4096
+   osync         4096   4096
+   odsync        4096   4096
+   checkpointed  4096   4096
+   umount-only   0      0
+   overwrite     4096x  4096x
+   the instrument holds: unsynced writes are lost, synced ones are not
+== default-kill run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1883 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2079  new-master=2080  old-master=2080 (recovered=yes, log ended before page 257)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 917504 bytes in hadb_lgar_t; cache 31.707763671875% used
+== default-power run 1
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1481 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=1504  new-master=1505  old-master=1505 (recovered=yes, log ended before page 232)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 507904 bytes in hadb_lgar_t; cache 31.6802978515625% used
+== suppress-kill run 1
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   715 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=755  new-master=755  old-master=755 (recovered=yes, log ended before page 201)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 966656 bytes in hadb_lgar_t,hadb_lgat; cache 31.65435791015625% used
+== suppress-power run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_to_be_active   pl-n2 <none>   after 120s
+!! the pair did not form; see /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/suppress-power-1
+== default-kill run 2
+   createdb done after 10s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1540 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=1632  new-master=1633  old-master=1633 (recovered=yes, log ended before page 238)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 589824 bytes in hadb_lgar_t; cache 31.6864013671875% used
+== default-power run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1921 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 7s (from the start of the crash step)
+   acked=1998  new-master=1998  old-master=1998 (recovered=yes, log ended before page 254)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 868352 bytes in hadb_lgar_t; cache 31.7047119140625% used
+== suppress-kill run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2175 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 10s (from the start of the crash step)
+   acked=2379  new-master=2380  old-master=2380 (recovered=yes, log ended before page 268)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 3162112 bytes in hadb_lgar_t,hadb_lgat; cache 31.71844482421875% used
+== suppress-power run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1759 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 10s (from the start of the crash step)
+   acked=1900  new-master=1901  old-master=0 (recovered=yes, log ended before page 172)
+   acked missing: on new master 0, on old master 1900
+   new master not old 1901, old master not new 0
+   unsynced at the crash: 2473984 bytes in hadb_lgar_t,hadb_lgat; cache 31.70013427734375% used
+== default-kill run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_to_be_active   pl-n2 <none>   after 120s
+!! the pair did not form; see /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-kill-3
+== default-power run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1988 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=2108  new-master=2109  old-master=2109 (recovered=yes, log ended before page 257)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 917504 bytes in hadb_lgar_t; cache 31.707763671875% used
+== suppress-kill run 3
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2136 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=2216  new-master=2217  old-master=2217 (recovered=yes, log ended before page 261)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 2932736 bytes in hadb_lgar_t,hadb_lgat; cache 31.7108154296875% used
+== suppress-power run 3
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2059 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2065  new-master=2065  old-master=0 (recovered=yes, log ended before page 172)
+   acked missing: on new master 0, on old master 2065
+   new master not old 2065, old master not new 0
+   unsynced at the crash: 2768896 bytes in hadb_lgar_t,hadb_lgat; cache 31.7047119140625% used
+== 10 run(s) recorded in /data/cub_sys/projects/cluster-sandbox/harness/results/powerloss.tsv, 2 void
+exit=1
+
+# The two runs voided above (the pair did not form) were rerun after the setup wait was added:
+== suppress-power run 1
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2047 rows acked; crashing pl-n1 (power)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2165  new-master=2166  old-master=0 (recovered=yes, log ended before page 172)
+   acked missing: on new master 0, on old master 2165
+   new master not old 2166, old master not new 0
+   unsynced at the crash: 2899968 bytes in hadb_lgar_t,hadb_lgat; cache 31.7108154296875% used
+rc=0
+== default-kill run 3
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2031 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2098  new-master=2099  old-master=2099 (recovered=yes, log ended before page 257)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 917504 bytes in hadb_lgar_t; cache 31.707763671875% used
+rc=0
