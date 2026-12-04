@@ -1,0 +1,360 @@
+== default-dwb run 1
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2202 rows acked; crashing pl-n1 (dwb)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,7392) mark=(258,7392) sane
+   LazyFS triggered at 03:21:10.921, the engine was killed at 03:21:10.923
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2247  new-master=2247  old-master=2247 (recovered=yes, log ended before page 262)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 999424 bytes in hadb_lgar_t; cache 31.7108154296875% used
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head run 1
+   createdb done after 6s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2105 rows acked; crashing pl-n1 (torn-head)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6688) mark=(258,6688) sane
+     torn, quarters 1 new: vpid=(0,4678) type=heap head=(258,6688) mark=(-1,-1) TORN
+   LazyFS triggered at 03:22:03.294, the engine was killed at 03:22:03.297
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 7s (from the start of the crash step)
+   acked=2149  new-master=2149  old-master=2149 (recovered=yes, log ended before page 259)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 950272 bytes in hadb_lgar_t; cache 31.70623779296875% used
+   the DWB restored: (0,4678)
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-ends run 1
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2234 rows acked; crashing pl-n1 (torn-ends)
+   page 4677 (DWB slot 26), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4677) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4677) type=heap head=(258,7488) mark=(258,7488) sane
+     torn, quarters 1,4 new: vpid=(0,4677) type=heap head=(258,7488) mark=(258,7488) sane
+   LazyFS triggered at 03:22:54.420, the engine was killed at 03:22:54.423
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 7s (from the start of the crash step)
+!! old master: count 2279 but 1852 rows listed
+   acked=2279  new-master=2279  old-master=1852 (recovered=no, log ended before page 263)
+   acked missing: on new master 0, on old master 427
+   new master not old 427, old master not new 0
+   unsynced at the crash: 1015808 bytes in hadb_lgar_t; cache 31.7138671875% used
+   | 2279
+   | 
+   | 1
+   | 2
+   | 3
+   | 4
+   | 5
+   | 6
+   the DWB restored: nothing
+   page 4677 after the old master's recovery: sane vs-new=SDDS vs-old=DSSD
+   checkdb on the old master: exit 1
+   | Some inconsistencies were detected in your database.
+   |  Please consult error_log_file /work/pl-n1/cubrid/log/hadb_checkdb.err for additional information.
+== default-torn-middle run 1
+   createdb done after 6s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2144 rows acked; crashing pl-n1 (torn-middle)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6616) mark=(258,6616) sane
+     torn, quarters 2,3 new: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+   LazyFS triggered at 03:23:45.884, the engine was killed at 03:23:45.887
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2189  new-master=2189  old-master=2189 (recovered=yes, log ended before page 260)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 966656 bytes in hadb_lgar_t; cache 31.70928955078125% used
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head-nodwb run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2144 rows acked; crashing pl-n1 (torn-head-nodwb)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6808) mark=(258,6808) sane
+     torn, quarters 1 new: vpid=(0,4678) type=heap head=(258,6808) mark=(-1,-1) TORN
+   hadb_dwb removed
+   LazyFS triggered at 03:24:34.500, the engine was killed at 03:24:34.503
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+!! old master: count 2189 but 1475 rows listed
+   acked=2189  new-master=2189  old-master=1475 (recovered=no, log ended before page 260)
+   acked missing: on new master 0, on old master 714
+   new master not old 714, old master not new 0
+   unsynced at the crash: 966656 bytes in hadb_lgar_t; cache 31.70928955078125% used
+   | 2189
+   | 
+   | 1
+   | 2
+   | 3
+   | 4
+   | 5
+   | 6
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: TORN vs-new=SDDD vs-old=DSSS
+   checkdb on the old master: exit 1
+   | Some inconsistencies were detected in your database.
+   |  Please consult error_log_file /work/pl-n1/cubrid/log/hadb_checkdb.err for additional information.
+== default-dwb run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2245 rows acked; crashing pl-n1 (dwb)
+   page 4677 (DWB slot 26), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4677) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4677) type=heap head=(264,1880) mark=(264,1880) sane
+   LazyFS triggered at 03:25:30.579, the engine was killed at 03:25:30.581
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2290  new-master=2290  old-master=2290 (recovered=yes, log ended before page 264)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 1032192 bytes in hadb_lgar_t; cache 31.7138671875% used
+   the DWB restored: nothing
+   page 4677 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2150 rows acked; crashing pl-n1 (torn-head)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6528) mark=(258,6528) sane
+     torn, quarters 1 new: vpid=(0,4678) type=heap head=(258,6528) mark=(-1,-1) TORN
+   LazyFS triggered at 03:26:20.152, the engine was killed at 03:26:20.156
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 10s (from the start of the crash step)
+   acked=2194  new-master=2194  old-master=2194 (recovered=yes, log ended before page 260)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 966656 bytes in hadb_lgar_t; cache 31.70928955078125% used
+   the DWB restored: (0,4678)
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-ends run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2189 rows acked; crashing pl-n1 (torn-ends)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6688) mark=(258,6688) sane
+     torn, quarters 1,4 new: vpid=(0,4678) type=heap head=(258,6688) mark=(258,6688) sane
+   LazyFS triggered at 03:27:07.791, the engine was killed at 03:27:07.794
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 7s (from the start of the crash step)
+!! old master: count 2234 but 1769 rows listed
+   acked=2234  new-master=2234  old-master=1769 (recovered=no, log ended before page 262)
+   acked missing: on new master 0, on old master 465
+   new master not old 465, old master not new 0
+   unsynced at the crash: 999424 bytes in hadb_lgar_t; cache 31.7108154296875% used
+   | 2234
+   | 
+   | 1
+   | 2
+   | 3
+   | 4
+   | 5
+   | 6
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=SDDS vs-old=DSSD
+   checkdb on the old master: exit 1
+   | Some inconsistencies were detected in your database.
+   |  Please consult error_log_file /work/pl-n1/cubrid/log/hadb_checkdb.err for additional information.
+== default-torn-middle run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2145 rows acked; crashing pl-n1 (torn-middle)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,7608) mark=(258,7608) sane
+     torn, quarters 2,3 new: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+   LazyFS triggered at 03:27:55.931, the engine was killed at 03:27:55.934
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2191  new-master=2191  old-master=2191 (recovered=yes, log ended before page 260)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 966656 bytes in hadb_lgar_t; cache 31.707763671875% used
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head-nodwb run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2156 rows acked; crashing pl-n1 (torn-head-nodwb)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6616) mark=(258,6616) sane
+     torn, quarters 1 new: vpid=(0,4678) type=heap head=(258,6616) mark=(-1,-1) TORN
+   hadb_dwb removed
+   LazyFS triggered at 03:28:45.026, the engine was killed at 03:28:45.029
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 10s (from the start of the crash step)
+!! old master: count 2201 but 1487 rows listed
+   acked=2201  new-master=2201  old-master=1487 (recovered=no, log ended before page 261)
+   acked missing: on new master 0, on old master 714
+   new master not old 714, old master not new 0
+   unsynced at the crash: 983040 bytes in hadb_lgar_t; cache 31.70928955078125% used
+   | 2201
+   | 
+   | 1
+   | 2
+   | 3
+   | 4
+   | 5
+   | 6
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: TORN vs-new=SDDD vs-old=DSSS
+   checkdb on the old master: exit 1
+   | Some inconsistencies were detected in your database.
+   |  Please consult error_log_file /work/pl-n1/cubrid/log/hadb_checkdb.err for additional information.
+== default-dwb run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2194 rows acked; crashing pl-n1 (dwb)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,7056) mark=(258,7056) sane
+   LazyFS triggered at 03:29:40.786, the engine was killed at 03:29:40.788
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2238  new-master=2238  old-master=2238 (recovered=yes, log ended before page 262)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 999424 bytes in hadb_lgar_t; cache 31.70928955078125% used
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2231 rows acked; crashing pl-n1 (torn-head)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6480) mark=(258,6480) sane
+     torn, quarters 1 new: vpid=(0,4678) type=heap head=(258,6480) mark=(-1,-1) TORN
+   LazyFS triggered at 03:30:28.773, the engine was killed at 03:30:28.776
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2276  new-master=2276  old-master=2276 (recovered=yes, log ended before page 263)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 1015808 bytes in hadb_lgar_t; cache 31.7138671875% used
+   the DWB restored: (0,4678)
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-ends run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 4s
+   2199 rows acked; crashing pl-n1 (torn-ends)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,7344) mark=(258,7344) sane
+     torn, quarters 1,4 new: vpid=(0,4678) type=heap head=(258,7344) mark=(258,7344) sane
+   LazyFS triggered at 03:31:19.279, the engine was killed at 03:31:19.282
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 7s (from the start of the crash step)
+!! old master: count 2244 but 1779 rows listed
+   acked=2244  new-master=2244  old-master=1779 (recovered=no, log ended before page 262)
+   acked missing: on new master 0, on old master 465
+   new master not old 465, old master not new 0
+   unsynced at the crash: 999424 bytes in hadb_lgar_t; cache 31.7108154296875% used
+   | 2244
+   | 
+   | 1
+   | 2
+   | 3
+   | 4
+   | 5
+   | 6
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=SDDS vs-old=DSSD
+   checkdb on the old master: exit 1
+   | Some inconsistencies were detected in your database.
+   |  Please consult error_log_file /work/pl-n1/cubrid/log/hadb_checkdb.err for additional information.
+== default-torn-middle run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2235 rows acked; crashing pl-n1 (torn-middle)
+   page 4678 (DWB slot 27), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4678) type=heap head=(258,6480) mark=(258,6480) sane
+     torn, quarters 2,3 new: vpid=(0,4678) type=unknown head=(-1,-1) mark=(-1,-1) sane
+   LazyFS triggered at 03:32:04.705, the engine was killed at 03:32:04.708
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=2280  new-master=2280  old-master=2280 (recovered=yes, log ended before page 263)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 1015808 bytes in hadb_lgar_t; cache 31.7138671875% used
+   the DWB restored: nothing
+   page 4678 after the old master's recovery: sane vs-new=DSDD vs-old=DDDD
+   checkdb on the old master: exit 0
+== default-torn-head-nodwb run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2330 rows acked; crashing pl-n1 (torn-head-nodwb)
+   page 4676 (DWB slot 26), quarters that differ: 1,2,3,4
+     on the volume: vpid=(0,4676) type=unknown head=(-1,-1) mark=(-1,-1) sane
+     in the DWB:    vpid=(0,4676) type=heap head=(268,9152) mark=(268,9152) sane
+     torn, quarters 1 new: vpid=(0,4676) type=heap head=(268,9152) mark=(-1,-1) TORN
+   hadb_dwb removed
+   LazyFS triggered at 03:32:54.313, the engine was killed at 03:32:54.317
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+sort: cannot read: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/acked: No such file or directory
+harness/powerloss.sh: line 500: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n2.ids: No such file or directory
+harness/powerloss.sh: line 501: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n1.ids: No such file or directory
+comm: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n2.ids: No such file or directory
+comm: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n1.ids: No such file or directory
+comm: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n2.ids: No such file or directory
+comm: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n2.ids: No such file or directory
+grep: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/crash-unsynced.log: No such file or directory
+grep: /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/crash-unsynced.log: No such file or directory
+   acked=0  new-master=  old-master= (recovered=no, log ended before page ?)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 0 bytes in nothing; cache ?% used
+sed: can't read /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-torn-head-nodwb-3/n1-standalone.out: No such file or directory
+   the DWB restored: nothing
+Traceback (most recent call last):
+  File "/data/cub_sys/projects/cluster-sandbox/harness/pageinfo.py", line 151, in <module>
+    main(sys.argv)
+  File "/data/cub_sys/projects/cluster-sandbox/harness/pageinfo.py", line 140, in main
+    now = read(argv[2], int(argv[3]))
+                        ^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: ''
+   page  after the old master's recovery: 
+   checkdb on the old master: exit 1
+   | bash: line 1: cd: /work/sa: No such file or directory
+== 15 run(s) recorded in /data/cub_sys/projects/cluster-sandbox/harness/results/powerloss-torn.tsv, 0 void
+exit=0

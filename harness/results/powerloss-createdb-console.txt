@@ -1,0 +1,20 @@
+== createdb-kill run 1
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 93 B, hadb_lginf 139 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 93 B, hadb_lginf 139 B; checkdb exit 0
+== createdb-power run 1
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 0 B, hadb_lginf 0 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 0 B, hadb_lginf 0 B; checkdb exit 0
+== createdb-kill run 2
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 93 B, hadb_lginf 139 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 93 B, hadb_lginf 139 B; checkdb exit 0
+== createdb-power run 2
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 0 B, hadb_lginf 0 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 0 B, hadb_lginf 0 B; checkdb exit 0
+== createdb-kill run 3
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 93 B, hadb_lginf 139 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 93 B, hadb_lginf 139 B; checkdb exit 0
+== createdb-power run 3
+   unsynced at the crash: 232 bytes in hadb_lginf,hadb_vinf; on disk after it: hadb_vinf 0 B, hadb_lginf 0 B
+   standalone restart, DDL, DML and read: yes, 0 error(s) in its log; then hadb_vinf 0 B, hadb_lginf 0 B; checkdb exit 0
+== 6 run(s) recorded in /data/cub_sys/projects/cluster-sandbox/harness/results/powerloss-createdb.tsv, 0 void
+exit=0

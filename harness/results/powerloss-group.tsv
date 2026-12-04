@@ -1,0 +1,10 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct	clients	conf
+default-group	1	72	15	72	72	yes	176	0	0	0	0	81920	hadb_lgar_t,hadb_lgat	31.61773681640625	8	group_commit_interval_in_msecs=20
+default-group	2	104	15	104	104	yes	176	0	0	0	0	81920	hadb_lgar_t,hadb_lgat	31.6192626953125	8	group_commit_interval_in_msecs=20
+default-group-after	2	96	14	96	104	yes	176	0	0	0	8	65536	hadb_lgar_t	31.6192626953125	8	group_commit_interval_in_msecs=20
+default-group	3	104	16	104	104	yes	176	0	0	0	0	98304	hadb_lgar_t,hadb_lgat	31.6192626953125	8	group_commit_interval_in_msecs=20
+default-group-after	3	96	14	96	104	yes	177	0	0	0	8	65536	hadb_lgar_t	31.61773681640625	8	group_commit_interval_in_msecs=20
+default-group	11	14506	9	14506	14506	yes	739	0	0	0	0	2244608	hadb_lgar_t,hadb_lgat	32.23419189453125	8	group_commit_interval_in_msecs=0
+default-group-after	11	14377	10	14377	14378	yes	744	0	0	0	1	2310144	hadb_lgar_t	32.2296142578125	8	group_commit_interval_in_msecs=0
+default-group	12	14271	8	14271	14271	yes	761	0	0	0	0	2605056	hadb_lgar_t,hadb_lgat	32.232666015625	8	group_commit_interval_in_msecs=0
+default-group-after	12	13959	9	13959	13960	yes	742	0	0	0	1	2277376	hadb_lgar_t	32.220458984375	8	group_commit_interval_in_msecs=0

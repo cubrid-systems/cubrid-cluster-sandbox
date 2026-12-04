@@ -2,7 +2,7 @@
 title: A power loss against a process kill, measured on LazyFS
 category: findings
 project: cluster-sandbox
-summary: Twenty-three runs on LazyFS, so that a power loss drops what was written and not fsynced. With default settings a power loss at a random moment left the same pair a SIGKILL did, six runs out of six, and a power loss aimed at the instant after the master wrote its log and before it fsynced it — the engine's SIGKILL sent 2–3 ms after LazyFS logged the trigger, with nothing in the server log after it — left the client, the new master and the old master holding exactly the same rows, eight runs out of eight, while a control crashed just after the fsync left the old master one unacknowledged row ahead, three out of three. That fits the code's sender, which packs unflushed pages but sends them only once the flush completes; the runs do not observe the sender itself. With the hidden suppress_fsync set, a SIGKILL still lost nothing, and a power loss left an old master that recovered without an error to the state before the workload, missing every one of 2165, 1900 and 2065 acknowledged commits that its own replica held. A power-loss verb is not worth its cost for default settings; the two default arms are worth keeping as regression checks.
+summary: Twenty-three runs on LazyFS, so that a power loss drops what was written and not fsynced. With default settings a power loss at a random moment left the same pair a SIGKILL did, six runs out of six, and a power loss aimed at the instant after the master wrote its log and before it fsynced it — the engine's SIGKILL sent 2–3 ms after LazyFS logged the trigger, with nothing in the server log after it — left the client, the new master and the old master holding exactly the same rows, eight runs out of eight, while a control crashed just after the fsync left the old master one unacknowledged row ahead, three out of three. That fits the code's sender, which packs unflushed pages but sends them only once the flush completes; the runs do not observe the sender itself. With the hidden suppress_fsync set, a SIGKILL still lost nothing, and a power loss left an old master that recovered without an error to the state before the workload, missing every one of 2165, 1900 and 2065 acknowledged commits that its own replica held. A power-loss verb is not worth its cost for default settings; the two default arms are worth keeping as regression checks. A second pass put eight commits in the flush the crash meets, with group_commit_interval_in_msecs=20 (its controls had the old master eight rows ahead), and crashed the master while the slave caught up, its sender seen in the DELAY state though not at the end of the log: in both, the new master held nothing the old master lacked. It also found that a failover can lose acknowledged commits the slave had received, because the slave's applier declares itself done short of them: 2–7 rows in five of nine one-client runs with that parameter set, with a kill as well as a power loss. The lag runs lost 843–1715, and their appliers had also stopped short of what the slave had received. And with that parameter set every commit waits about a second, whatever the interval. A power loss right after createdb left hadb_vinf and hadb_lginf empty, and nothing that was run noticed. Torn data pages are in torn-page.md.
 created: 2026-12-04
 updated: 2026-12-04
 lang: en
@@ -32,7 +32,7 @@ numbers are that tree's.
 |---|---|
 | A commit | waits for the log flush, with `log_async_commit` off, its default (`log_page_buffer.c:4021-4023`, `system_parameter.c:2811`) |
 | The master's log flush | fsyncs the active log (`log_page_buffer.c:3715`), and only then advances `nxio_lsa` (`:3804`) |
-| What the master sends the slave | it **packs** everything up to `eof_lsa` (`log_writer.c:2361`), pages at or past `nxio_lsa` included, marking those "not flushed yet" (`:2442-2444`); then, in its usual `FETCH` state, it **waits for the flush to complete** before it sends them (`:2731-2738`) |
+| What the master sends the slave | it **packs** everything up to `eof_lsa` (`log_writer.c:2361`), pages at or past `nxio_lsa` included, recomputing the checksum of those it calls "not flushed yet" (`:2442-2446`); then, in its usual `FETCH` state, it **waits for the flush to complete** before it sends them (`:2731-2738`) |
 | A flush whose fsync fails | ends in `logpb_fatal_error` without signalling that the flush completed (`log_page_buffer.c:3925-3931`) |
 | `copylogdb` | fsyncs what it wrote before it asks for more (`log_writer.c:1111`) |
 
@@ -41,7 +41,10 @@ either node, and the slave should never hold log its master's disk lacks; only
 the master's power was cut here. The second half has one exception in reading:
 a sender serving a slave that has fallen behind is in the `DELAY` state, which
 packs under the log critical section rather than waiting for a flush
-(`log_writer.c:2705-2711`). That state was not exercised.
+(`log_writer.c:2705-2711`). The flush holds that same section through its fsync
+(`log_page_buffer.c:3267`, `3715`), and `eof_lsa` moves only inside it (`:3432`,
+`4259`), so the reading does not change. The `lag` arm below puts the sender in
+that state at the crash, but far from the end of the log, so it does not test this.
 
 One hidden parameter takes the fsync away. `suppress_fsync=N` puts two gates in
 front of the active log's fsync:
@@ -207,6 +210,176 @@ These runs do not show which state the sender was in. The slave's lag was not
 recorded; with one client in sync mode it is expected to keep up, so the sender
 is expected to be in `FETCH` rather than `DELAY`, but that is not measured.
 
+### With eight commits in the flush, the same
+
+Nine runs, raw in
+[`../../harness/results/powerloss-group.tsv`](../../harness/results/powerloss-group.tsv) and
+[`powerloss-group-console.txt`](../../harness/results/powerloss-group-console.txt).
+The fsync arms crashed in a flush that carried one commit. These carry several:
+eight clients commit at once, and the crash comes at the same instant, before
+(`group`) or after (`group-after`) the master's fsync of `hadb_lgat`.
+
+Eight clients are not enough on their own. A commit wakes the log flush thread at
+once (`log_page_buffer.c:4024-4027`), and each client starts one `csql` process
+per row, so commits seldom meet: in both default-settings controls the old
+master was one row ahead, a flush of one commit. With
+`group_commit_interval_in_msecs` set, a commit waits for the flush thread instead
+of waking it (`:4029-4032`), and in both controls with it the old master was
+**eight** rows ahead: one flush carried every client's commit. That setting is a
+documented one, not hidden, and it is on both nodes in the `group` arms.
+
+| Arm | `group_commit_interval_in_msecs` | Acked | Failover | New master | Old master | `hadb_lgat` unsynced at the crash |
+|---|---|---|---|---|---|---|
+| `group` | 20 | 72, 104, 104 | 15–16 s | = acked, 3 of 3 | = acked, 3 of 3 | 16, 16, 32 KB |
+| `group-after` (control) | 20 | 96, 96 | 14 s | = acked, 2 of 2 | **acked + 8**, 2 of 2 | none |
+| `group` | 0 (default) | 14506, 14271 | 8–9 s | = acked, 2 of 2 | = acked, 2 of 2 | 16, 16 KB |
+| `group-after` (control) | 0 (default) | 14377, 13959 | 9–10 s | = acked, 2 of 2 | acked + 1, 2 of 2 | none |
+
+**Eight commits written and not yet durable were on neither node, and none had
+been acknowledged**, three runs out of three; their control shows they were
+there to lose. The engine went down 1–5 ms after LazyFS logged the trigger in
+seven runs and 42 and 109 ms after it in two; the cause of those two was not
+recorded. The server log holds nothing after the trigger in any run.
+
+One more run, a control with the interval set, was void: the new master never
+became active. Its `applylogdb` had failed its first mount of the copied log
+(`Unable to mount log disk volume/file "/db/hadb_pl-n1/hadb_lgat"`), as the
+slave's applier did in 68 of the 74 run directories kept here, and never started
+after it, so there was nothing to bring the server out of `to-be-active`. In the
+other 67 the applier started 0.2–9.0 s after that failure. Setup now voids a run
+whose slave has not applied the `CREATE TABLE` within 30 s, instead of going on.
+
+### `group_commit_interval_in_msecs` makes every commit wait a second
+
+A side finding of the arms above. With the interval at 20 ms, eight clients had
+72–104 commits acknowledged in 12 s; with default settings, about 14,000. That is
+about one commit per client per second, and the code says why:
+
+- with the interval set, a commit does not wake the flush thread
+  (`log_page_buffer.c:4029-4032`) and waits on the group commit condition for at
+  most 1000 ms (`:3991`, `4067-4085`);
+- the flush daemon runs every interval (`log_manager.c:10110`), but does nothing
+  unless a flush has been requested (`:10422`), and only
+  `log_wakeup_log_flush_daemon` requests one (`:10174`);
+- the commit calls that only after its own wait has timed out (`:4088`, then
+  `4081-4084` on the next pass), or at once if it holds permanent pages fixed
+  (`:4062-4065`), which an autocommit insert does not. The other callers are a
+  full prior list (`log_append.cpp:1529`) and a page flush that needs the log
+  (`page_buffer.c:3895`, `3974`).
+
+So unless something else asks for a flush, every commit waits the full second,
+whatever the interval. Develop of 2026-12-04 (`132b68bc7f`) has the same code.
+Failover was slower too, 14–16 s against 8–10. With one client the interval made
+no difference: 20 ms and 200 ms gave 12 and 11 acknowledged commits in the 12 s
+of load, 13 each by the time the crash came, raw in
+[`../../harness/results/powerloss-group-interval.tsv`](../../harness/results/powerloss-group-interval.tsv).
+It has not been filed.
+
+### At failover the applier left commits the slave had received unapplied
+
+A second side finding, and the one that matters most here. In runs with one
+client and `group_commit_interval_in_msecs` set, the new master lacked the last
+few commits the client had been told were committed, though the slave had them.
+A kill did it as well as a power loss. Raw in
+[`../../harness/results/powerloss-group-interval.tsv`](../../harness/results/powerloss-group-interval.tsv),
+[`powerloss-group-diag.tsv`](../../harness/results/powerloss-group-diag.tsv) and
+[`powerloss-applier-kill.tsv`](../../harness/results/powerloss-applier-kill.tsv),
+with their consoles.
+
+| Runs | Setting | Crash | Acknowledged rows missing on the new master |
+|---|---|---|---|
+| `group` 220, 2200 | interval 20 and 200 ms | before the log fsync | 2, 2 |
+| `group` 30–33 | interval 20 ms, `debug_log_writer` | before the log fsync | 0, **6**, **7**, 0 |
+| `kill` 41–43 | interval 20 ms, `debug_log_writer` | SIGKILL, cache kept | 0, 0, **7** |
+| `kill` 51–53 | default, one commit a second | SIGKILL, cache kept | 0, 0, 0 |
+
+In each run that lost rows they were the last ones acknowledged, two to seven
+consecutive keys, and the old master held them. The log writer's debug output was
+on in seven runs (`group` 30–33, `kill` 41–43), three of them with a loss, and in
+those three it shows where the rows went. The last pack the master sent before
+the client's last acknowledgement, in `FETCH`, was written by the slave's
+`copylogdb`, which flushed its header with it, before that acknowledgement was
+recorded: 1–2 ms before in `group` 31 and 32, 432 ms in `kill` 43, whose
+acknowledgement times trail because they are taken after `csql` exits. A commit
+returns only after the flush that makes it durable, and in sync mode only after
+that pack, so the slave had the lost rows. Its `applylogdb` did not apply them:
+when the master died it went from `working` to `done` with its last committed LSA
+at `172|13016`, `172|11784` and `172|11640`, and the new master became active
+without them; the LSAs of the lost commits themselves were not read out. The
+applier goes to `done` once it has reached what it takes for the end of the
+records, the copied log is marked synchronized, and the copied header says the
+master is dead, standby or in maintenance (`log_applier.c:6429-6451`).
+
+With default settings and the same one commit a second, three kills lost
+nothing, and in those the applier reached page 173. With eight clients and the
+interval set, the five `group` runs above lost nothing either. The `lag` runs
+below show the same shape at a larger scale: their appliers stopped at the page
+where `copylogdb` had been stopped (`255|7488`, `268|4608`, `224|792`) while the
+copier had written up to page 380, 393 and 476.
+
+Why the applier stops short is not established. One reading that fits is that
+the applier falls behind, since with the interval set its own commits on the
+slave wait a second too, and that it then declares itself done on a stale end of
+record when the master dies; that was not checked. Nor was the tracker searched
+for this. Nine runs with the interval set, five of them with a loss, are enough
+to say it happens and not enough to say how often.
+
+### With the slave catching up, nothing on it the master lost, and many acknowledged commits not on it
+
+Three runs, raw in
+[`../../harness/results/powerloss-lag.tsv`](../../harness/results/powerloss-lag.tsv) and
+[`powerloss-lag-console.txt`](../../harness/results/powerloss-lag-console.txt).
+The `lag` arm puts the slave behind and crashes the master while the slave is
+catching up:
+
+1. After the 12 s of load, the slave's `copylogdb` is SIGSTOPped for 12–13 s,
+   longer than `ha_copy_log_timeout` (5 s). The sender then stops waiting for its
+   reply (`log_writer.c:2775-2786`), and the master commits without it. Meanwhile
+   the load goes on and 60,000 rows of 250 bytes go into a second table. A first
+   try with 3 KB rows hardly grew the log, because strings of 255 bytes or more
+   are compressed (`object_representation.h:1395`).
+2. The master's outgoing link is slowed (`netem delay 50ms rate 20mbit`) and the
+   `copylogdb` is let go. It comes back as a new writer entry, which starts in
+   `DELAY` (`log_writer.c:2161`). Being behind, it asks in async mode for what it
+   calls "the pages which are already flushed" (`network_interface_cl.c:9560-9600`),
+   so the sender packs under the log critical section and leaves it before it
+   sends (`log_writer.c:2705-2711`, `2755-2761`), at most 128 pages a pack.
+3. The crash is armed once the master's server log, with the hidden
+   `debug_log_writer`, shows three packs in `DELAY` after the resume: the header
+   and 128 pages twice. It comes at the master's next fsync of `hadb_lgat`, before
+   it.
+
+| Run | Acked | New master | Old master | Last pack before the crash | Slave behind at the crash | Failover |
+|---|---|---|---|---|---|---|
+| 1 | 3731 | 2025 | 3731 | `DELAY`, 293 ms before | 282 pages | 21 s |
+| 2 | 4067 | 2352 | 4067 | `DELAY`, 224 ms before | 282 pages | 21 s |
+| 3 | 2100 | 1257 | 2100 | `DELAY`, 518 ms before | 247 pages | 20 s |
+
+"Slave behind" counts from the last page the sender packed to the end of the old
+master's log. The engine went down 1–3 ms after LazyFS logged the trigger, and its
+server log holds nothing after it.
+
+**The new master held nothing the old master lacked**, three runs out of three.
+That is weaker than it reads. The last packs ended 247–282 pages short of the end
+of the log, so none could have held a page the master had not yet made durable:
+the arm puts the sender in `DELAY` at the crash, but not at the one moment the
+question is about, the pack that reaches the end of the log. Aiming there was not
+tried.
+
+**And 843 to 1715 acknowledged commits were not on the new master**, three runs
+out of three: every key above 2025 in the first run, above 2352 and 1257 in the
+others, the rows committed after the stop. The master acknowledged them without the slave,
+which had been gone longer than `ha_copy_log_timeout`. The slave had received
+part of that log when the master went down, up to page 380, 393 and 476 of 790,
+803 and 724, but its applier had got no further than pages 255, 268 and 224,
+where the stop began, as in the section above;
+how many of the lost rows lay in the received part was not counted. The old
+master holds every one of them. None of this is the power loss: the new master
+holds what the slave received and applied, and a kill at the same moment would
+leave it the same, though that was not run. The stall that puts the slave behind
+is the one [`replication-lag.md`](replication-lag.md) injects, a suspended copy
+stage.
+
 ### With `suppress_fsync`, a power loss leaves a master far behind its own replica
 
 Three runs out of three. The old master came back, said
@@ -236,12 +409,35 @@ fsync of the log happened to pass the process-wide gate, the engine's checkpoint
 included, and this run cannot say how far back that is. Whether anyone runs with
 this parameter is not known; it is hidden.
 
-### `createdb` returns with two files unsynced
+### `createdb` returns with two files unsynced, and losing them costs nothing yet
 
-In all twelve runs, the report LazyFS gives right after `createdb` returned named
-232 bytes: 93 in `hadb_vinf` and 139 in `hadb_lginf`. Both are written through
-stdio with no fsync (`log_page_buffer.c:4524`, `4700-4714`). What a power loss at
-that moment does to the new database was not tested.
+In every run of this pass, the report LazyFS gives right after `createdb` returned
+named 232 bytes: 93 in `hadb_vinf` and 139 in `hadb_lginf`. Both are written
+through stdio with no fsync (`log_page_buffer.c:4524`, `4700-4714`).
+
+The `createdb` arm crashes one node right then, as a kill and as a power loss,
+three runs each, and restarts the database standalone to create a table, insert
+two rows, read them, and run `checkdb`; raw in
+[`../../harness/results/powerloss-createdb.tsv`](../../harness/results/powerloss-createdb.tsv) and
+[`powerloss-createdb-console.txt`](../../harness/results/powerloss-createdb-console.txt).
+
+| Arm | `hadb_vinf` after the crash | `hadb_lginf` after the crash | Restart, DDL, DML, read | Errors in its log | `hadb_vinf` after the restart | `checkdb` |
+|---|---|---|---|---|---|---|
+| kill | 93 B, 3 of 3 | 139 B | works, 3 of 3 | none | 93 B | passes, 3 of 3 |
+| power | **0 B**, 3 of 3 | **0 B** | works, 3 of 3 | none | **0 B** | passes, 3 of 3 |
+
+After a kill, `hadb_vinf` holds five lines, one each for itself, `hadb_lginf`,
+`hadb_bkvinf`, `hadb_lgat` and the volume `hadb`. After a power loss it is empty,
+and it stays empty, which is what the code reads: an empty file is not a missing
+one, so it scans as zero volumes (`log_page_buffer.c:4875-4888`, `4930`); restart
+adds the primary volume it already mounted, and with a single volume that makes
+the count right, so nothing rebuilds the file (`boot_sr.c:1072-1130`). A missing
+file, or a count that comes out wrong, is rebuilt from the volume chain.
+
+So a power loss right after `createdb` costs a single-volume database nothing
+that a restart, DDL, DML or `checkdb` notices. What the empty file means to the
+other utilities that read it, such as `addvoldb`, `backupdb`, `copydb` or
+`deletedb`, was not run.
 
 ### What was not observed
 
@@ -252,9 +448,10 @@ every run.
 
 ## What this means for the tool
 
-**Not a verb yet.** With default settings `power` and `kill` gave the same pair,
-at a random moment and at the one instant aimed at, so a verb would be a second
-name for one outcome. And it costs every node in the
+**Not a verb.** With default settings `power` and `kill` gave the same pair,
+at a random moment and at the one instant aimed at, with one commit in the flush
+or eight, and with the slave caught up or catching up, so a verb would be a
+second name for one outcome. And it costs every node in the
 cluster `--device /dev/fuse`, `CAP_SYS_ADMIN` and `apparmor=unconfined` on top of
 `NET_ADMIN`, and puts all its I/O through user space, which timing measurements
 such as [`switchover-threshold.md`](switchover-threshold.md) must not share.
@@ -272,15 +469,32 @@ kill keeps what a power loss takes:
   ahead. Whether this arm would catch a slave ahead also depends on such a sender
   getting its pages out before the master's fsync, which was not measured.
 
-**What could still make it a verb**, none of which was run:
+`group` and `lag` ask the second question again with several commits in the
+flush and with the sender in `DELAY`; they are worth keeping next to `fsync` for
+the day that code changes.
 
-- a slave that has fallen behind, so that the sender runs in its `DELAY` state;
-- torn page writes against the double write buffer (LazyFS `torn-op`), which
-  SIGKILL cannot produce at all;
-- a power loss right after `createdb`, while `hadb_vinf` is unsynced.
+**What could have made it a verb, tried and not enough:**
+
+- *a slave that has fallen behind*: the new master held nothing the old master
+  lacked, though the crash did not come at the pack that reaches the end of the
+  log, the only one that could tell. What a failover then loses comes from the
+  lag and the applier, not from the power loss;
+- *torn page writes against the double write buffer*: they cannot be aimed
+  without editing a volume by hand, and they found a gap in the engine, not in the
+  tool; see [`torn-page.md`](torn-page.md);
+- *a power loss right after `createdb`*: it empties `hadb_vinf` and
+  `hadb_lginf`, and nothing that was run noticed.
 
 `docs/requirements/` holds no field case about power loss or fsync. A case from
-the tracker would move any of these up.
+the tracker would reopen this.
+
+**Two things the tool should say instead.** A failover while the slave is more
+than `ha_copy_log_timeout` behind loses commits the client was told were
+committed, 843 to 1715 of them in the `lag` runs. And a failover can lose
+acknowledged commits the slave did receive, when its applier stops short: two to
+seven in five of nine one-client runs with `group_commit_interval_in_msecs` set,
+with a kill as well as with a power loss. Both are about the failover, not the
+power, and a crash verb with a lagging slave or a slow applier shows them.
 
 ## What the harness got wrong first
 
@@ -341,10 +555,11 @@ the tracker would move any of these up.
 
 One build, one host (docker 29.9.3), three repeats per arm, eight for the fsync
 arm and three for its control. In the fsync arms the engine's SIGKILL is sent
-2–3 ms after LazyFS logs the trigger, not at the same instant; the engine logged
-nothing in that time. The fsync arms aim at one client's commit under a light load;
-a slave that has fallen behind, and several commits flushed together, were not
-tried. Sync copy mode only;
+2–3 ms after LazyFS logs the trigger, not at the same instant, and up to 109 ms in
+the later arms; the engine logged nothing in that time in any run. The fsync arms aim at one client's commit under a light load;
+`group` puts eight in one flush only with `group_commit_interval_in_msecs` set,
+and `lag` tries one way of falling behind, with one backlog and one link speed,
+crashing after two data packs. Sync copy mode only;
 `semisync` delays `copylogdb`'s flush by up to a second (`log_writer.c:1522`),
 but those pages are in process memory, so a kill loses them as well and LazyFS
 adds nothing there. A single-row autocommit workload of about 60–210 commits a
@@ -358,4 +573,10 @@ done
 for r in 1 2 3; do                          # the control, ~4 min
   RES=harness/results/powerloss-fsync.tsv bash harness/powerloss.sh arm default fsync-after $r
 done
+REPEATS=3 bash harness/powerloss.sh group   # ~14 min, group_commit_interval_in_msecs=20
+for r in 11 12; do for k in group group-after; do   # the same with default settings
+  GROUP_MS=0 bash harness/powerloss.sh arm default $k $r
+done; done
+REPEATS=3 bash harness/powerloss.sh lag     # ~8 min
+REPEATS=3 bash harness/powerloss.sh createdb  # ~4 min, kill and power
 ```

@@ -1,0 +1,7 @@
+arm	run	unsynced_bytes	unsynced_files	vinf_after_crash	lginf_after_crash	restart_ok	restart_errors	vinf_after_restart	lginf_after_restart	checkdb
+createdb-kill	1	232	hadb_lginf,hadb_vinf	93	139	yes	0	93	139	exit 0
+createdb-power	1	232	hadb_lginf,hadb_vinf	0	0	yes	0	0	0	exit 0
+createdb-kill	2	232	hadb_lginf,hadb_vinf	93	139	yes	0	93	139	exit 0
+createdb-power	2	232	hadb_lginf,hadb_vinf	0	0	yes	0	0	0	exit 0
+createdb-kill	3	232	hadb_lginf,hadb_vinf	93	139	yes	0	93	139	exit 0
+createdb-power	3	232	hadb_lginf,hadb_vinf	0	0	yes	0	0	0	exit 0

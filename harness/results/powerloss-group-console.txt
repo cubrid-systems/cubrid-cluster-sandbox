@@ -1,0 +1,127 @@
+== default-group run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   72 rows acked; crashing pl-n1 (group)
+   LazyFS triggered at 06:28:40.491, the engine was killed at 06:28:40.495
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 15s (from the start of the crash step)
+   acked=72  new-master=72  old-master=72 (recovered=yes, log ended before page 176)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 81920 bytes in hadb_lgar_t,hadb_lgat; cache 31.61773681640625% used
+== exit 0
+== default-group-after run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 4s
+   88 rows acked; crashing pl-n1 (group-after)
+   LazyFS triggered at 06:30:28.954, the engine was killed at 06:30:29.127
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after -s (from the start of the crash step)
+!! pl-n2 never became active, so there is no new master to read; this run is void
+== exit 1
+== default-group run 2
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   96 rows acked; crashing pl-n1 (group)
+   LazyFS triggered at 06:38:19.680, the engine was killed at 06:38:19.722
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 15s (from the start of the crash step)
+   acked=104  new-master=104  old-master=104 (recovered=yes, log ended before page 176)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 81920 bytes in hadb_lgar_t,hadb_lgat; cache 31.6192626953125% used
+== exit 0
+== default-group-after run 2
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   88 rows acked; crashing pl-n1 (group-after)
+   LazyFS triggered at 06:39:45.257, the engine was killed at 06:39:45.262
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 14s (from the start of the crash step)
+   acked=96  new-master=96  old-master=104 (recovered=yes, log ended before page 176)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 8
+   unsynced at the crash: 65536 bytes in hadb_lgar_t; cache 31.6192626953125% used
+== exit 0
+== default-group run 3
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   88 rows acked; crashing pl-n1 (group)
+   LazyFS triggered at 06:48:36.160, the engine was killed at 06:48:36.269
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 16s (from the start of the crash step)
+   acked=104  new-master=104  old-master=104 (recovered=yes, log ended before page 176)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 98304 bytes in hadb_lgar_t,hadb_lgat; cache 31.6192626953125% used
+== exit 0
+== default-group-after run 3
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 4s
+   96 rows acked; crashing pl-n1 (group-after)
+   LazyFS triggered at 06:49:53.960, the engine was killed at 06:49:53.964
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 14s (from the start of the crash step)
+   acked=96  new-master=96  old-master=104 (recovered=yes, log ended before page 177)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 8
+   unsynced at the crash: 65536 bytes in hadb_lgar_t; cache 31.61773681640625% used
+== exit 0
+== default-group run 11
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 4s
+   14258 rows acked; crashing pl-n1 (group)
+   LazyFS triggered at 06:51:04.180, the engine was killed at 06:51:04.183
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=14506  new-master=14506  old-master=14506 (recovered=yes, log ended before page 739)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 2244608 bytes in hadb_lgar_t,hadb_lgat; cache 32.23419189453125% used
+== exit 0
+== default-group-after run 11
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   14135 rows acked; crashing pl-n1 (group-after)
+   LazyFS triggered at 06:52:09.235, the engine was killed at 06:52:09.237
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 10s (from the start of the crash step)
+   acked=14377  new-master=14377  old-master=14378 (recovered=yes, log ended before page 744)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 1
+   unsynced at the crash: 2310144 bytes in hadb_lgar_t; cache 32.2296142578125% used
+== exit 0
+== default-group run 12
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   14009 rows acked; crashing pl-n1 (group)
+   LazyFS triggered at 06:53:29.975, the engine was killed at 06:53:29.976
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=14271  new-master=14271  old-master=14271 (recovered=yes, log ended before page 761)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 2605056 bytes in hadb_lgar_t,hadb_lgat; cache 32.232666015625% used
+== exit 0
+== default-group-after run 12
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   13706 rows acked; crashing pl-n1 (group-after)
+   LazyFS triggered at 06:54:31.770, the engine was killed at 06:54:31.772
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=13959  new-master=13959  old-master=13960 (recovered=yes, log ended before page 742)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 1
+   unsynced at the crash: 2277376 bytes in hadb_lgar_t; cache 32.220458984375% used
+== exit 0

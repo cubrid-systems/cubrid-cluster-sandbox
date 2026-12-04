@@ -1,0 +1,20 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct	torn_page	tear	dwb_restored	page_after	checkdb
+default-dwb	1	2247	9	2247	2247	yes	262	0	0	0	0	999424	hadb_lgar_t	31.7108154296875	4678	none	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head	1	2149	7	2149	2149	yes	259	0	0	0	0	950272	hadb_lgar_t	31.70623779296875	4678	1	(0,4678)	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-ends	1	2279	7	2279	1852	no	263	0	427	427	0	1015808	hadb_lgar_t	31.7138671875	4677	1,4	none	sane vs-new=SDDS vs-old=DSSD	exit 1
+default-torn-middle	1	2189	9	2189	2189	yes	260	0	0	0	0	966656	hadb_lgar_t	31.70928955078125	4678	2,3	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head-nodwb	1	2189	9	2189	1475	no	260	0	714	714	0	966656	hadb_lgar_t	31.70928955078125	4678	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1
+default-dwb	2	2290	9	2290	2290	yes	264	0	0	0	0	1032192	hadb_lgar_t	31.7138671875	4677	none	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head	2	2194	10	2194	2194	yes	260	0	0	0	0	966656	hadb_lgar_t	31.70928955078125	4678	1	(0,4678)	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-ends	2	2234	7	2234	1769	no	262	0	465	465	0	999424	hadb_lgar_t	31.7108154296875	4678	1,4	none	sane vs-new=SDDS vs-old=DSSD	exit 1
+default-torn-middle	2	2191	9	2191	2191	yes	260	0	0	0	0	966656	hadb_lgar_t	31.707763671875	4678	2,3	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head-nodwb	2	2201	10	2201	1487	no	261	0	714	714	0	983040	hadb_lgar_t	31.70928955078125	4678	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1
+default-dwb	3	2238	9	2238	2238	yes	262	0	0	0	0	999424	hadb_lgar_t	31.70928955078125	4678	none	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head	3	2276	9	2276	2276	yes	263	0	0	0	0	1015808	hadb_lgar_t	31.7138671875	4678	1	(0,4678)	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-ends	3	2244	7	2244	1779	no	262	0	465	465	0	999424	hadb_lgar_t	31.7108154296875	4678	1,4	none	sane vs-new=SDDS vs-old=DSSD	exit 1
+default-torn-middle	3	2280	9	2280	2280	yes	263	0	0	0	0	1015808	hadb_lgar_t	31.7138671875	4678	2,3	none	sane vs-new=DSDD vs-old=DDDD	exit 0
+default-torn-head-nodwb	3	2237	6	2237	847	no	262	0	1390	1390	0	999424	hadb_lgar_t	31.70928955078125	4677	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1
+default-torn-head-nodwb	4	2171	9	2171	1457	no	260	0	714	714	0	966656	hadb_lgar_t	31.707763671875	4678	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1
+default-torn-head-nodwb	5	947	8	947	593	no	209	0	354	354	0	131072	hadb_lgar_t	31.66046142578125	4678	1	none	sane vs-new=DDDD vs-old=DSDD	exit 1
+default-torn-head-nodwb	6	2258	9	2258	1544	no	263	0	714	714	0	1015808	hadb_lgar_t	31.7108154296875	4678	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1
+default-torn-head-nodwb	7	2130	8	2130	1416	no	258	0	714	714	0	933888	hadb_lgar_t	31.70623779296875	4678	1	none	TORN vs-new=SDDD vs-old=DSSS	exit 1

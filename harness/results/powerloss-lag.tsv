@@ -1,0 +1,4 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct	filler_rows	packs	delay_packs	last_pack
+default-lag	1	3731	21	2025	3731	yes	790	1706	0	0	1706	2637824	hadb_lgar_t,hadb_lgat	44.20623779296875	60000	3	3	07:01:32.589=DELAY
+default-lag	2	4067	21	2352	4067	yes	803	1715	0	0	1715	1327104	hadb_lgar_t,hadb_lgat	44.21844482421875	60000	3	3	07:02:36.924=DELAY
+default-lag	3	2100	20	1257	2100	yes	724	843	0	0	843	557056	hadb_lgar_t,hadb_lgat	44.17266845703125	60000	3	3	07:05:18.394=DELAY

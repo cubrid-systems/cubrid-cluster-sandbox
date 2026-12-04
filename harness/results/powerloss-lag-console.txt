@@ -1,0 +1,64 @@
+== default-lag run 1
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2017 rows acked; crashing pl-n1 (lag)
+   pl-n2's copylogdb stopped; 60000 rows affected after 5s
+   resumed after 13s; 3 DELAY packs 3.7s later
+   LazyFS triggered at 07:01:32.882, the engine was killed at 07:01:32.885
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 21s (from the start of the crash step)
+   acked=3731  new-master=2025  old-master=3731 (recovered=yes, log ended before page 790)
+   acked missing: on new master 1706, on old master 0
+   new master not old 0, old master not new 1706
+   unsynced at the crash: 2637824 bytes in hadb_lgar_t,hadb_lgat; cache 44.20623779296875% used
+   sender packs from the resume (07:01:28.921) to the trigger (07:01:32.882): 3, 3 in DELAY; the last at 07:01:32.589=DELAY
+== default-lag run 2
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   2343 rows acked; crashing pl-n1 (lag)
+   pl-n2's copylogdb stopped; 60000 rows affected after 5s
+   resumed after 13s; 3 DELAY packs 3.6s later
+   LazyFS triggered at 07:02:37.148, the engine was killed at 07:02:37.149
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 21s (from the start of the crash step)
+   acked=4067  new-master=2352  old-master=4067 (recovered=yes, log ended before page 803)
+   acked missing: on new master 1715, on old master 0
+   new master not old 0, old master not new 1715
+   unsynced at the crash: 1327104 bytes in hadb_lgar_t,hadb_lgat; cache 44.21844482421875% used
+   sender packs from the resume (07:02:33.191) to the trigger (07:02:37.148): 3, 3 in DELAY; the last at 07:02:36.924=DELAY
+== default-lag run 3
+!! pl-n2 never configured itself; its container says:
+| state: Up 3 seconds
+   | == pl-n2: $CUBRID=/work/pl-n2/cubrid  group=hagrp  nodes=pl-n1:pl-n2  db=hadb  ping=<unset>
+   |    [common]
+   |    ha_port_id=59901
+   |    ha_node_list=hagrp@pl-n1:pl-n2
+   |    ha_db_list=hadb
+   |    ha_apply_max_mem_size=300
+   |    ha_copy_log_max_archives=10
+   | mount.out: [2026-12-04 07:02:55.070] [global] [info] [config] block size     = 4096
+   | mount.out: [2026-12-04 07:02:55.070] [global] [info] [config] blocks / page  = 1
+   | mount.out: [2026-12-04 07:02:55.070] [global] [info] [config] apply eviction = false
+   | mount.out: [2026-12-04 07:02:55.070] [global] [info] [config] total          = 1048576 KiB, 1024 MiB, 1 GiB
+   | mount.out: [2026-12-04 07:02:55.070] [global] [info] [lazyfs.fifo]: running LazyFS...
+!! the pair did not form; see /data/cub_sys/projects/cluster-sandbox/harness/out/powerloss/default-lag-3
+== 2 run(s) recorded in /data/cub_sys/projects/cluster-sandbox/harness/results/powerloss-lag.tsv, 1 void
+exit=1
+== default-lag run 3
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   1252 rows acked; crashing pl-n1 (lag)
+   pl-n2's copylogdb stopped; 60000 rows affected after 5s
+   resumed after 12s; 3 DELAY packs 3.6s later
+   LazyFS triggered at 07:05:18.912, the engine was killed at 07:05:18.915
+   pl-n1's server logged after the crash: 0 line(s) 
+   pl-n2 active after 20s (from the start of the crash step)
+   acked=2100  new-master=1257  old-master=2100 (recovered=yes, log ended before page 724)
+   acked missing: on new master 843, on old master 0
+   new master not old 0, old master not new 843
+   unsynced at the crash: 557056 bytes in hadb_lgar_t,hadb_lgat; cache 44.17266845703125% used
+   sender packs from the resume (07:05:14.702) to the trigger (07:05:18.912): 3, 3 in DELAY; the last at 07:05:18.394=DELAY
+exit=0

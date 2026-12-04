@@ -1,0 +1,66 @@
+== default-kill run 41
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 4s
+   11 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=11  new-master=11  old-master=11 (recovered=yes, log ended before page 172)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 0 bytes in nothing; cache 31.61773681640625% used
+== exit 0
+== default-kill run 42
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   12 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 9s (from the start of the crash step)
+   acked=12  new-master=12  old-master=12 (recovered=yes, log ended before page 172)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 0 bytes in nothing; cache 31.61773681640625% used
+== exit 0
+== default-kill run 43
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   12 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=12  new-master=5  old-master=12 (recovered=yes, log ended before page 172)
+   acked missing: on new master 7, on old master 0
+   new master not old 0, old master not new 7
+   unsynced at the crash: 0 bytes in nothing; cache 31.61773681640625% used
+== exit 0
+== default-kill run 51
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   12 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 7s (from the start of the crash step)
+   acked=12  new-master=12  old-master=12 (recovered=yes, log ended before page 173)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 0 bytes in nothing; cache 31.6192626953125% used
+== exit 0
+== default-kill run 52
+   createdb done after 2s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   12 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=12  new-master=12  old-master=12 (recovered=yes, log ended before page 173)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 16384 bytes in hadb_lgar_t; cache 31.6192626953125% used
+== exit 0
+== default-kill run 53
+   createdb done after 4s
+   createdb left: total number of bytes un-fsynced: 232
+   pl-n1 registered_and_active   pl-n2 registered_and_standby   after 2s
+   12 rows acked; crashing pl-n1 (kill)
+   pl-n2 active after 8s (from the start of the crash step)
+   acked=12  new-master=12  old-master=12 (recovered=yes, log ended before page 173)
+   acked missing: on new master 0, on old master 0
+   new master not old 0, old master not new 0
+   unsynced at the crash: 16384 bytes in hadb_lgar_t; cache 31.6192626953125% used
+== exit 0

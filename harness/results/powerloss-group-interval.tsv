@@ -1,0 +1,3 @@
+arm	run	acked	failover_s	new_master	old_master	old_recovered	old_ckpt_page	acked_missing_new	acked_missing_old	new_not_old	old_not_new	unsynced_bytes	unsynced_files	cache_pct	clients	conf
+default-group	220	13	9	11	13	yes	173	2	0	0	2	32768	hadb_lgat	31.61773681640625	1	group_commit_interval_in_msecs=20
+default-group	2200	13	9	11	13	yes	173	2	0	0	2	32768	hadb_lgar_t,hadb_lgat	31.61773681640625	1	group_commit_interval_in_msecs=200

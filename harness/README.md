@@ -23,7 +23,8 @@ dependencies to install.
 | `oq7-lag.sh` | OQ7 — seven phases over one cluster. **Answered**, see `findings/oq7-lag.md` |
 | `failback.sh` | **G8** — the semi-automatic failback script. This is the artifact for the technical team, not a tool |
 | `failback-demo.sh` | drives a cluster into a failed-over state and runs `failback.sh` against it, so "runnable" is checkable |
-| `powerloss.sh` | does a power loss leave a different pair from a SIGKILL? Four arms, `{default, suppress_fsync}` × `{kill, power}`, after a `preflight` that checks the instrument; and two that crash at the master's next log fsync, `fsync` (before it) and its control `fsync-after`. See `docs/findings/power-loss.md` |
+| `powerloss.sh` | does a power loss leave a different pair from a SIGKILL? Four arms, `{default, suppress_fsync}` × `{kill, power}`, after a `preflight` that checks the instrument; two that crash at the master's next log fsync, `fsync` (before it) and its control `fsync-after`; the same with eight clients and group commit (`group`, `group-after`) and with the slave catching up (`lag`); five that tear a data page against the double write buffer (`dwb`, `torn-*`); and a crash right after `createdb`. See `docs/findings/power-loss.md` and `docs/findings/torn-page.md` |
+| `pageinfo.py` | reads CUBRID data pages straight from a volume or the DWB file, and tears one heap page by hand for the `torn-*` arms |
 | `Dockerfile.lazyfs` | the node image with [LazyFS](https://github.com/dsrhaslab/lazyfs) built in, pinned to a commit |
 | `entrypoint-lazyfs.sh` | mounts LazyFS at `/db` over the host directory at `/db-root`, then runs `entrypoint.sh` |
 | `lazyfs-ctl.sh` | `mount`, `umount`, and `send` a `lazyfs::` command and wait for the log to confirm it |
@@ -39,6 +40,10 @@ bash powerloss.sh preflight      # ~1 min once the images exist: is LazyFS losin
 REPEATS=3 bash powerloss.sh all  # ~25 min: preflight, then four arms three times each
 bash powerloss.sh arm default fsync 1        # ~70 s: power loss just before the master's log fsync
 bash powerloss.sh arm default fsync-after 1  # the control: just after it
+REPEATS=3 bash powerloss.sh torn # ~25 min: the five DWB arms
+REPEATS=3 bash powerloss.sh group  # ~14 min: group and group-after, group_commit_interval_in_msecs=20
+REPEATS=3 bash powerloss.sh lag    # ~8 min: the slave catching up when the master's power goes
+REPEATS=3 bash powerloss.sh createdb  # ~4 min: a crash right after createdb, kill and power
 ```
 
 `powerloss.sh` runs its nodes with `--device /dev/fuse`, `--cap-add=SYS_ADMIN` and
